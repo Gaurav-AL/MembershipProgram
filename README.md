@@ -87,6 +87,7 @@ Header: Idempotency-Key: <UUID>
 | POST   | /api/orders/create        | Create an order        |
 | GET    | /api/orders/get           | Fetch orders by userId |
 | GET    | /api/v1/order-transactions| Get Orders trx By userID |
+| GET    | /api/v1//get-users-by-id  | Get Users              |
 
 ---
 
@@ -95,14 +96,17 @@ Header: Idempotency-Key: <UUID>
 ### Subscribe
 
 ```bash
-curl --location 'http://localhost:9090/api/membership/subscribe' \
---header 'Content-Type: application/json' \
---header 'Idempotency-Key: 8c3c8c7e-1a0e-4f5c-b3a1-111111111111' \
---data '{
-  "userId": 1,
-  "planId": 1,
-  "tier": "BASIC"
-}'
+curl -X POST "http://localhost:8080/api/membership/subscribe" \                                                                                                         ─╯
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 8c3c8c7e-1a0e-4f5c-b3a1-111111111111" \
+  -d '{
+    "userId": "11111111-1111-1111-1111-111111111111",
+    "planId": 1,
+    "planTier": "BASIC",
+    "planType": "MONTHLY"
+  }'
+Response :- 
+{"expiryDate":"2026-02-25","id":"e7547c12-40f8-42ac-ac1e-aead2c9ef89a","lastActive":"2026-01-26T12:45:54.804244755","memberStatus":"NEW_SUBSCRIBER","memberTier":"SILVER","planTier":"FREE","planType":"MONTHLY","user":{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T12:38:34.459751","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T12:38:34.459751","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T12:38:34.459751"}}%'
 ```
 
 ---
