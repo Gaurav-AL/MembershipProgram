@@ -21,7 +21,7 @@ public class UserMemberShipInfo {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "member_status", nullable = false)
@@ -49,7 +49,7 @@ public class UserMemberShipInfo {
 
     @Override
     public String toString(){
-        return getId() +"-" + getUserId() +"-" + getMemberStatus() + 
+        return getId() +"-" + getUser() +"-" + getMemberStatus() + 
                 getMemberTier() +"-" + getPlanTier()+"-"+ getPlanTier().getPrice() + "-"+ getLastActive();
     }
 }

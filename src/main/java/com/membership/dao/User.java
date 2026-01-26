@@ -67,4 +67,8 @@ public class User {
     @Column(name = "expired_at")
     private LocalDate expiredAt;
 
+    @Override
+    public String toString(){
+        return  getId() + "-"+ getFirstName() +"-"+ getLastName()+ "-"+getEmail() +"-"+getContact();
+    }
 }

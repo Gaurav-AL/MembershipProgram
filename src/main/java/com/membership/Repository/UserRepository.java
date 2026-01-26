@@ -17,4 +17,5 @@ public interface UserRepository extends JpaRepository<User , UUID>{
     List<User> findByCreatedAt(LocalDateTime createdAt);
     
     Optional<User> findById(UUID id);
+
 } 

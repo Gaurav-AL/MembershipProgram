@@ -36,7 +36,7 @@ CREATE TABLE user_membership_info (
     plan_tier     VARCHAR(50) NOT NULL,
     plan_type     VARCHAR(50) NOT NULL,
     expiry_date   DATE,
-    last_active   TIMESTAMP NOT NULL
+    last_active   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 

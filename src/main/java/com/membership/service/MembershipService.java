@@ -1,6 +1,7 @@
 package com.membership.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,7 +50,6 @@ public class MembershipService {
                 .orElseThrow(() -> new RuntimeException("Invalid Plan"));
 
         log.info("User Id {} subscribing to Plan {}" , userId , plan);
-
         UserMemberShipInfo info = getMembership(userId);
         if(info != null)
         {
@@ -82,12 +82,13 @@ public class MembershipService {
             UserMemberShipInfo newInfo = new UserMemberShipInfo();
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User doesn't exist"));
-
-            newInfo.setUserId(user);
+            newInfo.setUser(user);
             newInfo.setMemberStatus(MemberStatus.NEW_SUBSCRIBER);
             newInfo.setMemberTier(MemberTier.SILVER);
             newInfo.setExpiryDate(LocalDate.now().plusDays(30));
             newInfo.setPlanTier(PlanTier.FREE);
+            newInfo.setLastActive(LocalDateTime.now());
+            log.info("Created Membership for User {} ", user);
             return membershipRepo.save(newInfo);
         }
     }
@@ -96,7 +97,9 @@ public class MembershipService {
 
         UUID userId = request.getUserId();
         PlanTier newTier = request.getPlanTier();
-        UserMemberShipInfo info = membershipRepo.findByUserId(userId)
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+        UserMemberShipInfo info = membershipRepo.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
 
         log.info("UserMemberShipInfo  upgrade userId {} , newTier {}", userId , newTier); 
@@ -125,7 +128,9 @@ public class MembershipService {
 
         UUID userId =request.getUserId();
         PlanTier oldTier = request.getPlanTier();
-        UserMemberShipInfo info = membershipRepo.findByUserId(userId)
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+        UserMemberShipInfo info = membershipRepo.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
 
         log.info("UserMemberShipInfo  downgrade userId {} , oldTier {}", userId , oldTier);
@@ -156,7 +161,9 @@ public class MembershipService {
 
         UUID userId = request.getUserId();
         PlanTier oldTier = request.getPlanTier();
-        UserMemberShipInfo info = membershipRepo.findByUserId(userId)
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+        UserMemberShipInfo info = membershipRepo.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
 
         log.info("UserMemberShipInfo  cancel userId {} , oldTier {}", userId , oldTier);
@@ -182,8 +189,9 @@ public class MembershipService {
         return membershipRepo.save(info);
     }
     public UserMemberShipInfo getMembership(UUID userId) {
-        // System.out.println("getMembership");
-        return membershipRepo.findByUserId(userId).orElse(null);
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+        return membershipRepo.findByUser(user).orElse(null);
     }
 
     private MemberTier upgradeTier(MemberTier current) {
