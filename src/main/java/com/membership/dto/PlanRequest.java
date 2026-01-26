@@ -20,5 +20,8 @@ public class PlanRequest {
     private String idempotencyKey;
 
     private PlanTier planTier;
+
+    @NotBlank
+    private String planType;
 }
 

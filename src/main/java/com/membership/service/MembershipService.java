@@ -17,6 +17,7 @@ import com.membership.dao.MemberStatus;
 import com.membership.dao.MemberTier;
 import com.membership.dao.Plan;
 import com.membership.dao.PlanTier;
+import com.membership.dao.PlanType;
 import com.membership.dao.User;
 import com.membership.dao.UserMemberShipInfo;
 import com.membership.dto.PlanRequest;
@@ -48,6 +49,7 @@ public class MembershipService {
         UUID userId = request.getUserId();
         Plan plan = planRepo.findById(planId)
                 .orElseThrow(() -> new RuntimeException("Invalid Plan"));
+        PlanType planType = PlanType.valueOf(request.getPlanType().toUpperCase());
 
         log.info("User Id {} subscribing to Plan {}" , userId , plan);
         UserMemberShipInfo info = getMembership(userId);
@@ -85,18 +87,21 @@ public class MembershipService {
             newInfo.setUser(user);
             newInfo.setMemberStatus(MemberStatus.NEW_SUBSCRIBER);
             newInfo.setMemberTier(MemberTier.SILVER);
-            newInfo.setExpiryDate(LocalDate.now().plusDays(30));
+            newInfo.setExpiryDate(LocalDate.now().plusDays(convertPlanTypeToDays(planType)));
             newInfo.setPlanTier(PlanTier.FREE);
+            newInfo.setPlanType(planType);
             newInfo.setLastActive(LocalDateTime.now());
             log.info("Created Membership for User {} ", user);
             return membershipRepo.save(newInfo);
         }
     }
 
+
     public UserMemberShipInfo upgrade(PlanRequest request) {
 
         UUID userId = request.getUserId();
         PlanTier newTier = request.getPlanTier();
+        PlanType planType = PlanType.valueOf(request.getPlanType().toUpperCase());
         User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User doesn't exist"));
         UserMemberShipInfo info = membershipRepo.findByUser(user)
@@ -119,7 +124,7 @@ public class MembershipService {
         }else{
             info.setMemberTier(upgradedTier);
             info.setMemberStatus(MemberStatus.UPGRADED);
-            info.setExpiryDate(calculateNewExpiry(info, 30));
+            info.setExpiryDate(calculateNewExpiry(info, convertPlanTypeToDays(planType)));
         }
         return membershipRepo.save(info);
     }
@@ -128,6 +133,7 @@ public class MembershipService {
 
         UUID userId =request.getUserId();
         PlanTier oldTier = request.getPlanTier();
+        PlanType planType = PlanType.valueOf(request.getPlanType().toUpperCase());
         User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User doesn't exist"));
         UserMemberShipInfo info = membershipRepo.findByUser(user)
@@ -151,7 +157,7 @@ public class MembershipService {
         }else{
             info.setMemberTier(downgradeTier);
             info.setMemberStatus(MemberStatus.DOWNGRADED);
-            info.setExpiryDate(calculateNewExpiry(info, 30));
+            info.setExpiryDate(calculateNewExpiry(info, convertPlanTypeToDays(planType)));
         }
         if(info.getPlanTier() == PlanTier.FREE) info.setExpiryDate(null);
         return membershipRepo.save(info);
@@ -181,7 +187,7 @@ public class MembershipService {
                     userId, info.getMemberTier());
         }else{
             info.setMemberStatus(MemberStatus.CANCELLED);
-            info.setExpiryDate(calculateNewExpiry(info, 30));
+            info.setExpiryDate(LocalDate.now());
         }
         if(info.getPlanTier() == PlanTier.FREE) info.setExpiryDate(null);
         info.setPlanTier(oldTier);
@@ -231,6 +237,16 @@ public class MembershipService {
                 ? LocalDate.now()
                 : info.getExpiryDate())
                 .plusDays(days);
+    }
+
+    private int convertPlanTypeToDays(PlanType planType) {
+        // TODO Auto-generated method stub
+        return switch (planType) {
+            case MONTHLY -> 30;
+            case QUARTERLY -> 90;
+            case YEARLY -> 365;
+            default -> throw new IllegalArgumentException("Unexpected value: " + planType);
+        };
     }
 }
 

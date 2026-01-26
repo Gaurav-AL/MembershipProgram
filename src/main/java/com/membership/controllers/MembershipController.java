@@ -37,7 +37,8 @@ public class MembershipController {
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
-                                + request.getPlanTier(); 
+                                + request.getPlanTier() +"|"
+                                + request.getPlanType(); 
         
         UserMemberShipInfo response = idempotencyExecutorService.execute(key,
                                                     Operations.POST_SUBSCRIBE, 
@@ -55,7 +56,8 @@ public class MembershipController {
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
-                                + request.getPlanTier(); 
+                                + request.getPlanTier() + "|"
+                                + request.getPlanType(); 
         
         UserMemberShipInfo response = idempotencyExecutorService.execute(key,
                                                     Operations.POST_UPGRADE, 
@@ -73,7 +75,8 @@ public class MembershipController {
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
-                                + request.getPlanTier(); 
+                                + request.getPlanTier() + "|" 
+                                + request.getPlanType(); 
         
         UserMemberShipInfo response = idempotencyExecutorService.execute(key,
                                                     Operations.POST_DOWNGRADE, 
@@ -91,7 +94,8 @@ public class MembershipController {
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
-                                + request.getPlanTier(); 
+                                + request.getPlanTier() + "|"
+                                + request.getPlanType(); 
         
         UserMemberShipInfo response = idempotencyExecutorService.execute(key,
                                                     Operations.POST_CANCEL, 
