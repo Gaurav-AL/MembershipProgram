@@ -1,6 +1,7 @@
 # How to run
  # Prequisite - Should have docker desktop Installed
- 1 - RUN docker compose up command to download postgres db and created tables
+ 1 - Run "docker compose up --build -d " to create Containers and check if it's healthy.
+ 2 - RUN "docker compose up" to start the application. 
 
 # Membership Program Service
 
