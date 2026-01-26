@@ -7,6 +7,7 @@
 
 A production‑ready **Membership & Subscription Management Service** built with **Spring Boot + PostgreSQL**, supporting **idempotent operations**, **plan lifecycle management**, **order & transaction tracking**, and **tier upgrades based on spending**.
 
+
 ---
 
 ## ✨ Features
@@ -22,6 +23,7 @@ A production‑ready **Membership & Subscription Management Service** built with
 * Tier auto‑upgrade based on total spend
 * PostgreSQL persistence using JPA/Hibernate
 * Clean REST APIs with validation
+* Handled Concurrency at the database level by ensuring data consistency and managing isolation between concurrent transactions. 
 * Designed for extensibility (cron jobs, alarms, analytics)
 
 ---
