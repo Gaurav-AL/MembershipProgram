@@ -1,4 +1,8 @@
-# Membership Service
+# How to run
+ # Prequisite - Should have docker desktop Installed
+ 1 - RUN docker compose up command to download postgres db and created tables
+
+# Membership Program Service
 
 A production‑ready **Membership & Subscription Management Service** built with **Spring Boot + PostgreSQL**, supporting **idempotent operations**, **plan lifecycle management**, **order & transaction tracking**, and **tier upgrades based on spending**.
 
