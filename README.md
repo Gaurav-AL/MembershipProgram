@@ -37,6 +37,7 @@ A production‑ready **Membership & Subscription Management Service** built with
 * **Hibernate**
 * **Lombok**
 * **Maven**
+* **Redis**
 
 ---
 
@@ -117,7 +118,21 @@ curl --location 'http://localhost:9090/api/orders/create' \
   "productId": "c6d29c1e-1f55-4e0b-9a32-cc10cde333aa"
 }'
 ```
+### Get Users
 
+bash
+Request :-
+
+curl --location --request GET 'http://localhost:8080/api/v1/get-users-by-id' \                                                                                                 ─╯
+  --header 'Content-Type: application/json' \
+  --header 'Idempotency-Key: 8c3c8c7e-1a0e-4f5c-b3a1-111111111111' \
+  --data '{
+    "userId": "11111111-1111-1111-1111-111111111111"
+  }'
+  
+Response
+
+{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T11:28:03.237574","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T11:28:03.237574","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T11:28:03.237574"}%     
 ---
 
 ## 🗄️ Database Tables (Core)
