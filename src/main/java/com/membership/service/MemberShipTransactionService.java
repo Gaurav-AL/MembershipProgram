@@ -2,19 +2,17 @@ package com.membership.service;
 
 
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import com.membership.Repository.IdempotencyKeyRepository;
 import com.membership.Repository.MemberShipTransactionRepository;
+import com.membership.Repository.UserRepository;
 import com.membership.dao.MembershipTransaction;
-import com.membership.dao.Operations;
-import com.membership.dao.OrderTransaction;
 import com.membership.dao.PlanTier;
 import com.membership.dao.PlanType;
 import com.membership.dao.TransactionType;
+import com.membership.dao.User;
 
 import jakarta.transaction.Transactional;
 
@@ -24,12 +22,18 @@ public class MemberShipTransactionService {
     @Autowired
     private MemberShipTransactionRepository membershipTransRepo;
 
-    @Transactional
-    public void saveUpgradedTransaction(Long UserId, PlanTier from_tier , PlanTier to_tier, PlanType planType, String idempotencyKey){
+    @Autowired
+    private UserRepository userRepository;
+
+    @Transactional // AutoHandles Concurrency wherever used 
+    public void saveUpgradedTransaction(UUID userId, PlanTier from_tier , PlanTier to_tier, PlanType planType, String idempotencyKey){
 
         int calculateCumulativePrice = getCalculatedCumulativeUpgradedTierPricing(from_tier , to_tier ,planType);
         MembershipTransaction memTrans = new MembershipTransaction();
-        memTrans.setUserId(UserId);
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+
+        memTrans.setUserId(user);
         memTrans.setAmountPaid(calculateCumulativePrice);
         memTrans.setFromTier(from_tier);
         memTrans.setToTier(to_tier);
@@ -39,11 +43,14 @@ public class MemberShipTransactionService {
     }
 
     @Transactional
-    public void saveDowngradedTransaction(Long UserId, PlanTier from_tier , PlanTier to_tier,PlanType planType, String idempotencyKey){
+    public void saveDowngradedTransaction(UUID userId, PlanTier from_tier , PlanTier to_tier,PlanType planType, String idempotencyKey){
         int calculateCumulativePrice = getCalculatedCumulativeDowngradedTierPricing(from_tier , to_tier, planType);
 
         MembershipTransaction memTrans = new MembershipTransaction();
-        memTrans.setUserId(UserId);
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+
+        memTrans.setUserId(user);
         memTrans.setAmountPaid(calculateCumulativePrice);
         memTrans.setFromTier(from_tier);
         memTrans.setToTier(to_tier);
@@ -53,11 +60,14 @@ public class MemberShipTransactionService {
     }
 
     @Transactional
-    public void saveCancelledTransaction(Long UserId, PlanTier from_tier , PlanTier to_tier, PlanType planType, String idempotencyKey){
+    public void saveCancelledTransaction(UUID userId, PlanTier from_tier , PlanTier to_tier, PlanType planType, String idempotencyKey){
 
         // to_tier will become BASIC, from_tier to price in negative have to amount to be paid
         MembershipTransaction memTrans = new MembershipTransaction();
-        memTrans.setUserId(UserId);
+        User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+
+        memTrans.setUserId(user);
         memTrans.setAmountPaid((from_tier.getPrice() * -1)* decodePlanType(planType));
         memTrans.setFromTier(from_tier);
         memTrans.setToTier(to_tier);
@@ -74,7 +84,7 @@ public class MemberShipTransactionService {
         return  CurrentTier.getPrice() - downgradePlanTier.getPrice() * decodePlanType(planType);
     }
 
-    public List<MembershipTransaction> getAllUserTransactions(Long usedId) {
+    public List<MembershipTransaction> getAllUserTransactions(UUID usedId) {
         return membershipTransRepo.findByUserId(usedId);
     }
 

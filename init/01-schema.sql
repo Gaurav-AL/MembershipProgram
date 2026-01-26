@@ -1,20 +1,36 @@
 CREATE TABLE plans (
-    id BIGINT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY ,
     plan_type VARCHAR(50) NOT NULL,
     plan_tier VARCHAR(50) NOT NULL,
     plan_price INT NOT NULL
 );
 
 CREATE TABLE plan_benefits (
-    id BIGINT PRIMARY KEY,
-    plan_id BIGINT REFERENCES plans(id),
+    id BIGSERIAL PRIMARY KEY,
+    plan_id BIGSERIAL REFERENCES plans(id),
     item_name VARCHAR(255),
     discount_percent FLOAT
 );
 
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    age INT,
+    email VARCHAR(255) NOT NULL,
+    contact VARCHAR(255) NOT NULL,
+    user_role VARCHAR(255) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    last_active_date TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP,
+    expired_at DATE,
+    CONSTRAINT uk_users_email UNIQUE (email)
+);
+
 CREATE TABLE user_membership_info (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id BIGINT NOT NULL,
+    user_id UUID REFERENCES users(id),
     member_status VARCHAR(50) NOT NULL,
     member_tier   VARCHAR(50) NOT NULL,
     plan_tier     VARCHAR(50) NOT NULL,
@@ -26,7 +42,7 @@ CREATE TABLE user_membership_info (
 
 CREATE TABLE membership_transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id BIGINT NOT NULL,
+    user_id UUID REFERENCES users(id),
     from_tier VARCHAR(30) NOT NULL,
     to_tier   VARCHAR(30) NOT NULL,
     amount_paid INTEGER NOT NULL,
@@ -37,13 +53,13 @@ CREATE TABLE membership_transactions (
 
 
 CREATE TABLE tier_benefits (
-    id BIGINT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY ,
     member_tier VARCHAR(50),
     benefit VARCHAR(255)
 );
 
 CREATE TABLE idempotency_keys (
-    id UUID PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     idempotency_key VARCHAR(255) NOT NULL,
     operation VARCHAR(255) NOT NULL,
     request_hash VARCHAR(64) NOT NULL,
@@ -56,7 +72,7 @@ CREATE TABLE idempotency_keys (
 
 CREATE TABLE orders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id BIGINT,
+    user_id UUID REFERENCES users(id),
     order_amount NUMERIC(19, 4),
     order_date_time TIMESTAMP,
     product_id UUID NOT NULL
@@ -72,30 +88,12 @@ CREATE TABLE products (
 
 CREATE TABLE orders_transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id BIGINT NOT NULL,
+    user_id UUID REFERENCES users(id),
     order_id UUID NOT NULL,
     amount NUMERIC(19, 4) NOT NULL,
     order_transaction_type TEXT,
     created_at TIMESTAMP NOT NULL
 );
-
-CREATE TABLE users (
-    id UUID PRIMARY KEY,
-    first_name VARCHAR(255) NOT NULL,
-    last_name VARCHAR(255) NOT NULL,
-    age INT,
-    email VARCHAR(255) NOT NULL,
-    contact VARCHAR(255) NOT NULL,
-    user_role VARCHAR(255) NOT NULL,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    last_active_date TIMESTAMP,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP,
-    expired_at DATE,
-    CONSTRAINT uk_users_email UNIQUE (email)
-);
-
-
 
 
 

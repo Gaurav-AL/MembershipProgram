@@ -1,6 +1,8 @@
 package com.membership.dao;
 
 public enum Operations {
+    CREATE_USERS,
+    GET_USERS_BY_EMAIL,
     GET_ORDER,
     GET_PLANS,
     GET_PLAN_BENEFITS,

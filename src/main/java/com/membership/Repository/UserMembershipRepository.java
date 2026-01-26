@@ -16,7 +16,7 @@ import com.membership.dao.UserMemberShipInfo;
 public interface UserMembershipRepository extends JpaRepository<UserMemberShipInfo, UUID> {
 
     List<UserMemberShipInfo> findByUserIdAndMemberStatus(Long userId , MemberStatus ACTIVE);
-    Optional<UserMemberShipInfo> findByUserId(Long userId);
+    Optional<UserMemberShipInfo> findByUserId(UUID userId);
 
 }
 

@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 public class OrderRequest {
     @Nonnull
-    private Long userId;
+    private UUID userId;
 
     @Nonnull
     private UUID productId;

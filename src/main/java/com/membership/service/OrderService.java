@@ -11,9 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.membership.Repository.OrderRepository;
 import com.membership.Repository.ProductRepository;
+import com.membership.Repository.UserRepository;
 import com.membership.dao.Operations;
 import com.membership.dao.Order;
 import com.membership.dao.Product;
+import com.membership.dao.User;
 import com.membership.dto.OrderRequest;
 
 import jakarta.transaction.Transactional;
@@ -24,6 +26,9 @@ public class OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private OrderTransactionService orderTransactionService;
@@ -39,7 +44,10 @@ public class OrderService {
             .orElseThrow(() -> new RuntimeException("Product not found"));
 
         Order order = new Order();
-        order.setUserId(request.getUserId());
+        User user = userRepository.findById(request.getUserId())
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+
+        order.setUserId(user);
         order.setProduct(product);
         order.setOrderAmount(product.getProductAmount());
         order.setOrderDateTime(LocalDateTime.now());

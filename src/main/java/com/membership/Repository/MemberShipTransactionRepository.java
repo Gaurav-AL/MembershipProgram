@@ -12,6 +12,6 @@ import java.util.List;
 
 @Repository
 public interface MemberShipTransactionRepository extends JpaRepository<MembershipTransaction , UUID> {
-        List<MembershipTransaction> findByUserId(Long userId);
+        List<MembershipTransaction> findByUserId(UUID userId);
 
 }

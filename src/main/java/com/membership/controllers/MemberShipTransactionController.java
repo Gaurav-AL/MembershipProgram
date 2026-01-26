@@ -3,6 +3,9 @@ package com.membership.controllers;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.membership.service.MemberShipTransactionService;
+
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +20,8 @@ public class MemberShipTransactionController {
     private MemberShipTransactionService memberShipTransactionService;
 
     @GetMapping("/transactions")
-    public ResponseEntity<?> getMemberTransactions(@RequestParam("userId") Long usedId) {
+    public ResponseEntity<?> getMemberTransactions(
+        @RequestParam("userId") UUID usedId) {
         return ResponseEntity.ok(memberShipTransactionService.getAllUserTransactions(usedId));
     }
     

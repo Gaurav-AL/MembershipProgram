@@ -2,6 +2,7 @@ package com.membership.service;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,12 +11,12 @@ import org.springframework.stereotype.Service;
 
 import com.membership.Repository.PlanRepository;
 import com.membership.Repository.UserMembershipRepository;
+import com.membership.Repository.UserRepository;
 import com.membership.dao.MemberStatus;
 import com.membership.dao.MemberTier;
-import com.membership.dao.Operations;
-import com.membership.dao.Order;
 import com.membership.dao.Plan;
 import com.membership.dao.PlanTier;
+import com.membership.dao.User;
 import com.membership.dao.UserMemberShipInfo;
 import com.membership.dto.PlanRequest;
 
@@ -33,14 +34,17 @@ public class MembershipService {
     private PlanRepository planRepo;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private MemberShipTransactionService memberShipTransactionService;
 
 
-    @Transactional
+    @Transactional // AutoHandles Concurrency wherever used 
     public UserMemberShipInfo subscribe(PlanRequest request) {
 
         Long planId = request.getPlanId();
-        Long userId = request.getPlanId();
+        UUID userId = request.getUserId();
         Plan plan = planRepo.findById(planId)
                 .orElseThrow(() -> new RuntimeException("Invalid Plan"));
 
@@ -76,7 +80,10 @@ public class MembershipService {
         else
         {
             UserMemberShipInfo newInfo = new UserMemberShipInfo();
-            newInfo.setUserId(userId);
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User doesn't exist"));
+
+            newInfo.setUserId(user);
             newInfo.setMemberStatus(MemberStatus.NEW_SUBSCRIBER);
             newInfo.setMemberTier(MemberTier.SILVER);
             newInfo.setExpiryDate(LocalDate.now().plusDays(30));
@@ -87,7 +94,7 @@ public class MembershipService {
 
     public UserMemberShipInfo upgrade(PlanRequest request) {
 
-        Long userId = request.getUserId();
+        UUID userId = request.getUserId();
         PlanTier newTier = request.getPlanTier();
         UserMemberShipInfo info = membershipRepo.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
@@ -116,7 +123,7 @@ public class MembershipService {
 
     public UserMemberShipInfo downgrade(PlanRequest request) {
 
-        Long userId =request.getUserId();
+        UUID userId =request.getUserId();
         PlanTier oldTier = request.getPlanTier();
         UserMemberShipInfo info = membershipRepo.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
@@ -147,7 +154,7 @@ public class MembershipService {
 
     public UserMemberShipInfo cancel(PlanRequest request) {
 
-        Long userId = request.getUserId();
+        UUID userId = request.getUserId();
         PlanTier oldTier = request.getPlanTier();
         UserMemberShipInfo info = membershipRepo.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("User not subscribed"));
@@ -174,7 +181,7 @@ public class MembershipService {
         info.setMemberStatus(MemberStatus.CANCELLED);
         return membershipRepo.save(info);
     }
-    public UserMemberShipInfo getMembership(Long userId) {
+    public UserMemberShipInfo getMembership(UUID userId) {
         // System.out.println("getMembership");
         return membershipRepo.findByUserId(userId).orElse(null);
     }

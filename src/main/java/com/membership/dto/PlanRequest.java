@@ -1,7 +1,8 @@
 package com.membership.dto;
 
+import java.util.UUID;
+
 import com.membership.dao.PlanTier;
-import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class PlanRequest {
     @NotBlank
-    private Long userId;
+    private UUID userId;
 
     @NotBlank
     private Long planId;

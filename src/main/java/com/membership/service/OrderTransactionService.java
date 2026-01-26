@@ -3,6 +3,7 @@ package com.membership.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +24,7 @@ public class OrderTransactionService {
     @Autowired
     private OrderTransactionRepository orderTransactionRepository;
 
-    public List<OrderTransaction> getAllOrderTransactionByUserId(Long userId){
+    public List<OrderTransaction> getAllOrderTransactionByUserId(UUID userId){
         return orderTransactionRepository.findByUserId(userId);
     }
 

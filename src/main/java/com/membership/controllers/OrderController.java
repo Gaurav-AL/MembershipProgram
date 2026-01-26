@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.membership.dao.Operations;
 import com.membership.dao.Order;
-import com.membership.dao.UserMemberShipInfo;
 import com.membership.dto.OrderRequest;
 import com.membership.service.IdempotencyExecutorService;
 import com.membership.service.OrderService;

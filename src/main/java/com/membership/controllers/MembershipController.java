@@ -1,5 +1,7 @@
 package com.membership.controllers;
 
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -10,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.membership.dao.IdempotencyStatus;
 import com.membership.dao.Operations;
 import com.membership.dao.UserMemberShipInfo;
 import com.membership.dto.PlanRequest;
@@ -105,7 +105,7 @@ public class MembershipController {
     @GetMapping("/info")
     public ResponseEntity<?> info(
             @RequestHeader("Idempotency-Key") String key,
-            @RequestParam Long userId) {
+            @RequestParam UUID userId) {
         String canonicalString =  userId +"|" ;
         
         UserMemberShipInfo response = idempotencyExecutorService.execute(key,
