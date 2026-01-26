@@ -2,8 +2,6 @@ package com.membership.dao;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
-
-import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,7 +17,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "membership_transaction")
+@Table(name = "membership_transactions")
 public class MembershipTransaction {
     
     @Id
