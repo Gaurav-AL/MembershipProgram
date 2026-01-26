@@ -80,7 +80,7 @@ Header: Idempotency-Key: <UUID>
 
 ---
 
-### Orders APIs
+### Orders APIs , Users API
 
 | Method | Endpoint                  | Description            |
 | ------ | --------------------------| ---------------------- |
@@ -88,6 +88,9 @@ Header: Idempotency-Key: <UUID>
 | GET    | /api/orders/get           | Fetch orders by userId |
 | GET    | /api/v1/order-transactions| Get Orders trx By userID |
 | GET    | /api/v1//get-users-by-id  | Get Users              |
+| GET    | /api/v1/get-users-by-id   | Get Users By id        |
+| GET    | /api/v1/get-users-by-email| Get User By Email      |
+| POST   | /api/v1/create-users      | Create Users           |
 
 ---
 
