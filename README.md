@@ -109,7 +109,7 @@ curl -X POST "http://localhost:8080/api/membership/subscribe" \                 
     "planType": "MONTHLY"
   }'
 Response :- 
-{"expiryDate":"2026-02-25","id":"e7547c12-40f8-42ac-ac1e-aead2c9ef89a","lastActive":"2026-01-26T12:45:54.804244755","memberStatus":"NEW_SUBSCRIBER","memberTier":"SILVER","planTier":"FREE","planType":"MONTHLY","user":{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T12:38:34.459751","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T12:38:34.459751","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T12:38:34.459751"}}%'
+{"expiryDate":"2026-02-25","id":"e7547c12-40f8-42ac-ac1e-aead2c9ef89a","lastActive":"2026-01-26T12:45:54.804244755","memberStatus":"NEW_SUBSCRIBER","memberTier":"SILVER","planTier":"FREE","planType":"MONTHLY","user":{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T12:38:34.459751","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T12:38:34.459751","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T12:38:34.459751"}}
 ```
 
 ---
@@ -127,7 +127,7 @@ curl --location 'http://localhost:9090/api/orders/create' \
 ```
 ### Get Users
 
-bash
+```bash
 Request :-
 
 curl --location --request GET 'http://localhost:8080/api/v1/get-users-by-id' \                                                                                                 ─╯
@@ -139,7 +139,8 @@ curl --location --request GET 'http://localhost:8080/api/v1/get-users-by-id' \  
   
 Response
 
-{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T11:28:03.237574","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T11:28:03.237574","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T11:28:03.237574"}%     
+{"active":true,"age":25,"contact":"9876543210","createdAt":"2026-01-26T11:28:03.237574","email":"gaurav@example.com","expiredAt":null,"firstName":"Gaurav","id":"11111111-1111-1111-1111-111111111111","lastActive":"2026-01-26T11:28:03.237574","lastName":"Chaudhary","role":"INDIVIDUAL","updatedAt":"2026-01-26T11:28:03.237574"}%
+```   
 ---
 
 ## 🗄️ Database Tables (Core)
