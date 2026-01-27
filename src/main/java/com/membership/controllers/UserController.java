@@ -9,6 +9,11 @@ import com.membership.dto.getUserRequest;
 import com.membership.service.IdempotencyExecutorService;
 import com.membership.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 import tools.jackson.core.type.TypeReference;
 
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequestMapping("api/v1")
+@Tag(name = "User Management", description = "APIs for managing users: create, get by email, get by ID")
 public class UserController {
 
     @Autowired
@@ -31,6 +37,12 @@ public class UserController {
     private IdempotencyExecutorService idempotencyExecutorService;
 
     @PostMapping("/create-users")
+    @Operation(summary = "Create a new user", description = "Creates a new user account")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request data"),
+        @ApiResponse(responseCode = "409", description = "User already exists")
+    })
     public ResponseEntity<?> createUsers(
         @RequestHeader("Idempotency-Key") String key,
         @Valid @RequestBody CreateUserRequest request) {
@@ -51,6 +63,11 @@ public class UserController {
     }
 
     @GetMapping("/get-users-by-email")
+    @Operation(summary = "Get user by email", description = "Retrieves user details by email")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User found"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     public ResponseEntity<?> GetUsersByEmail(
         @RequestHeader("Idempotency-Key") String key,
         @Valid @RequestBody getUserRequest request) {
@@ -68,6 +85,11 @@ public class UserController {
     }
 
     @GetMapping("/get-users-by-id")
+    @Operation(summary = "Get user by ID", description = "Retrieves user details by user ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User found"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     public ResponseEntity<?> GetUsersById(
         @RequestHeader("Idempotency-Key") String key,
         @Valid @RequestBody getUserRequest request) {

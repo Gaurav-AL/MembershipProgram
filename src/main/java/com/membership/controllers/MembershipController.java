@@ -18,10 +18,16 @@ import com.membership.dto.PlanRequest;
 import com.membership.service.IdempotencyExecutorService;
 import com.membership.service.MembershipService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import tools.jackson.core.type.TypeReference;
 
 @RestController
 @RequestMapping("/api/membership")
+@Tag(name = "Membership Management", description = "APIs for managing user memberships: subscribe, upgrade, downgrade, cancel, and get info")
 public class MembershipController {
 
     @Autowired
@@ -31,9 +37,15 @@ public class MembershipController {
     private IdempotencyExecutorService idempotencyExecutorService;
 
     @PostMapping("/subscribe")
+    @Operation(summary = "Subscribe to a membership plan", description = "Allows a user to subscribe to a new membership plan")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully subscribed"),
+        @ApiResponse(responseCode = "400", description = "Invalid request data"),
+        @ApiResponse(responseCode = "409", description = "User already has a membership")
+    })
     public ResponseEntity<?> subscribe(
         @RequestHeader("Idempotency-Key") String key,
-        @RequestBody @Validated PlanRequest request) 
+        @RequestBody @Validated PlanRequest request)
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
@@ -50,9 +62,15 @@ public class MembershipController {
     }
 
     @PostMapping("/upgrade")
+    @Operation(summary = "Upgrade membership tier", description = "Upgrades the user's membership tier")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully upgraded"),
+        @ApiResponse(responseCode = "400", description = "Invalid request or already at highest tier"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     public ResponseEntity<?> upgrade(
         @RequestHeader("Idempotency-Key") String key,
-        @RequestBody @Validated PlanRequest request) 
+        @RequestBody @Validated PlanRequest request)
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
@@ -69,9 +87,15 @@ public class MembershipController {
     }
 
     @PostMapping("/downgrade")
+    @Operation(summary = "Downgrade membership tier", description = "Downgrades the user's membership tier")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully downgraded"),
+        @ApiResponse(responseCode = "400", description = "Invalid request or already at lowest tier"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     public ResponseEntity<?> downgrade(
         @RequestHeader("Idempotency-Key") String key,
-        @RequestBody @Validated PlanRequest request) 
+        @RequestBody @Validated PlanRequest request)
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
@@ -88,9 +112,14 @@ public class MembershipController {
     }
 
     @PostMapping("/cancel")
+    @Operation(summary = "Cancel membership", description = "Cancels the user's membership")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully cancelled"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
     public ResponseEntity<?> cancel(
         @RequestHeader("Idempotency-Key") String key,
-        @RequestBody @Validated PlanRequest request) 
+        @RequestBody @Validated PlanRequest request)
     {
         String canonicalString =  request.getPlanId() +"|" 
                                 + request.getUserId() +"|" 
@@ -107,6 +136,11 @@ public class MembershipController {
     }
 
     @GetMapping("/info")
+    @Operation(summary = "Get membership info", description = "Retrieves membership information for a user")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Membership info retrieved"),
+        @ApiResponse(responseCode = "404", description = "User or membership not found")
+    })
     public ResponseEntity<?> info(
             @RequestHeader("Idempotency-Key") String key,
             @RequestParam UUID userId) {

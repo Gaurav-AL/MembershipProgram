@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import com.membership.Repository.OrderRepository;
 import com.membership.Repository.ProductRepository;
@@ -16,6 +17,7 @@ import com.membership.dao.Operations;
 import com.membership.dao.Order;
 import com.membership.dao.Product;
 import com.membership.dao.User;
+import com.membership.dto.OrderEvent;
 import com.membership.dto.OrderRequest;
 
 import jakarta.transaction.Transactional;
@@ -35,6 +37,9 @@ public class OrderService {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private KafkaTemplate<String, OrderEvent> kafkaTemplate;
 
     @Transactional
     public Order createOrders(OrderRequest request){
@@ -57,12 +62,16 @@ public class OrderService {
         // 2️⃣ Create transaction once
         orderTransactionService.createBuyTransaction(savedOrder, request.getIdempotencyKey());
 
+        // Publish order event to Kafka
+        OrderEvent event = new OrderEvent(savedOrder.getId(), savedOrder.getUserId().getId(), savedOrder.getProduct().getId(), savedOrder.getOrderDateTime());
+        kafkaTemplate.send("order-events", event);
+
         return savedOrder;
     }
 
-    public List<Order> getOrderByUserId(Long userId) {
-        
-        List<Order> orders = orderRepository.findByUserId(userId);
+    public List<Order> getOrderByUserId(UUID userId) {
+
+        List<Order> orders = orderRepository.findByUserId_Id(userId);
         return orders;
     }
         
