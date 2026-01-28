@@ -33,7 +33,7 @@ public class OrderTransactionService {
     public void createBuyTransaction(Order order, String idempotencyKey) {
 
         OrderTransaction tx = new OrderTransaction();
-        tx.setUserId(order.getUserId());
+        tx.setUser(order.getUser());
         tx.setOrderId(order.getId());
         tx.setAmount(order.getOrderAmount());
         tx.setOrderTransactionType(OrderTransactionType.BUY);

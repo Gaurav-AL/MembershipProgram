@@ -52,7 +52,7 @@ public class OrderService {
         User user = userRepository.findById(request.getUserId())
                     .orElseThrow(() -> new RuntimeException("User doesn't exist"));
 
-        order.setUserId(user);
+        order.setUser(user);
         order.setProduct(product);
         order.setOrderAmount(product.getProductAmount());
         order.setOrderDateTime(LocalDateTime.now());
@@ -63,7 +63,7 @@ public class OrderService {
         orderTransactionService.createBuyTransaction(savedOrder, request.getIdempotencyKey());
 
         // Publish order event to Kafka
-        OrderEvent event = new OrderEvent(savedOrder.getId(), savedOrder.getUserId().getId(), savedOrder.getProduct().getId(), savedOrder.getOrderDateTime());
+        OrderEvent event = new OrderEvent();
         kafkaTemplate.send("order-events", event);
 
         return savedOrder;
