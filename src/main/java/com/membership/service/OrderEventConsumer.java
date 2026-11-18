@@ -34,7 +34,7 @@ public class OrderEventConsumer {
     private static final int ORDER_COUNT_THRESHOLD = 10; // Upgrade if order count > 10
     private static final BigDecimal ORDER_AMOUNT_THRESHOLD = new BigDecimal("50000"); // Upgrade if total order amount > 50000
 
-    @KafkaListener(topics = "order-events", groupId = "membership-service-group")
+    @KafkaListener(topics = "order-events", groupId = "membership-service-group", autoStartup = "${spring.kafka.listener.auto-startup:false}")
     @Transactional
     public void handleOrderEvent(OrderEvent event) {
         log.info("Received order event: {}", event);

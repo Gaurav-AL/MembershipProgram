@@ -154,5 +154,30 @@ public class MembershipController {
 
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/check")
+    @Operation(summary = "Check membership status by email or userId", description = "High-speed entitlement verification for JobHunter microservice integration")
+    public ResponseEntity<?> check(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) UUID userId) {
+        return ResponseEntity.ok(membershipService.checkMembershipStatus(email, userId));
+    }
+
+    @PostMapping("/subscribe-by-email")
+    @Operation(summary = "Subscribe by email", description = "Subscribes a candidate by email without requiring pre-registered UUID")
+    public ResponseEntity<?> subscribeByEmail(
+            @RequestBody java.util.Map<String, String> payload) {
+        String email = payload.get("email");
+        String firstName = payload.get("firstName");
+        String lastName = payload.get("lastName");
+        String planTierStr = payload.getOrDefault("planTier", "PREMIUM");
+        String planTypeStr = payload.getOrDefault("planType", "MONTHLY");
+
+        com.membership.dao.PlanTier planTier = com.membership.dao.PlanTier.valueOf(planTierStr.toUpperCase());
+        com.membership.dao.PlanType planType = com.membership.dao.PlanType.valueOf(planTypeStr.toUpperCase());
+
+        com.membership.dao.UserMemberShipInfo info = membershipService.subscribeByEmail(email, firstName, lastName, planTier, planType);
+        return ResponseEntity.ok(info);
+    }
 }
 

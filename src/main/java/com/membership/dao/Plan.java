@@ -23,7 +23,7 @@ public class Plan {
     @Column(name = "plan_tier" , nullable = false)
     private PlanTier planTier;
 
-    Plan() {}
+    public Plan() {}
     // Getters & Setters
     @Override
     public String toString(){

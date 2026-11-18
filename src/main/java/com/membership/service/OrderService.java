@@ -38,7 +38,7 @@ public class OrderService {
     @Autowired
     private ProductRepository productRepository;
 
-    @Autowired
+    @Autowired(required = false)
     private KafkaTemplate<String, OrderEvent> kafkaTemplate;
 
     @Transactional
@@ -62,9 +62,15 @@ public class OrderService {
         // 2️⃣ Create transaction once
         orderTransactionService.createBuyTransaction(savedOrder, request.getIdempotencyKey());
 
-        // Publish order event to Kafka
-        OrderEvent event = new OrderEvent();
-        kafkaTemplate.send("order-events", event);
+        // Publish order event to Kafka if configured
+        if (kafkaTemplate != null) {
+            try {
+                OrderEvent event = new OrderEvent();
+                kafkaTemplate.send("order-events", event);
+            } catch (Exception e) {
+                log.warn("Kafka event publish skipped (broker not reachable): {}", e.getMessage());
+            }
+        }
 
         return savedOrder;
     }

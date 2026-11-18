@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import tools.jackson.core.type.TypeReference;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,11 +29,14 @@ import org.springframework.web.bind.annotation.RequestHeader;
 @Tag(name = "User Management", description = "APIs for managing users: create, get by email, get by ID")
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
-    @Autowired
-    private IdempotencyExecutorService idempotencyExecutorService;
+    private final IdempotencyExecutorService idempotencyExecutorService;
+
+    UserController(UserService userService, IdempotencyExecutorService idempotencyExecutorService) {
+        this.userService = userService;
+        this.idempotencyExecutorService = idempotencyExecutorService;
+    }
 
     @PostMapping("/create-users")
     @Operation(summary = "Create a new user", description = "Creates a new user account")

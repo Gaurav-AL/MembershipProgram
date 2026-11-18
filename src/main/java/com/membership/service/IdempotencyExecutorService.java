@@ -2,6 +2,7 @@ package com.membership.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -20,11 +21,16 @@ import tools.jackson.databind.ObjectMapper;
 public class IdempotencyExecutorService {
 
     private static final Logger log = LoggerFactory.getLogger(IdempotencyExecutorService.class);
-    @Autowired
+
+    @Autowired(required = false)
     private RedisTemplate<String, String> redisTemplate;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    // High-performance thread-safe in-memory fallback for zero-cost / single-node deployment
+    private final ConcurrentHashMap<String, String> localMemoryCache = new ConcurrentHashMap<>();
+    private volatile boolean redisDegraded = false;
 
     @Transactional
     public <T> T execute(
@@ -37,17 +43,11 @@ public class IdempotencyExecutorService {
         String requestHash = HashUtil.sha256(idempotencyKey + "|" + operation + "|" + canonicalRequest);
         String redisCachedKey = "idem:" + idempotencyKey + ":" + operation;
 
-        // Retry parameters
-        int maxRetries = 5;
-        long retryDelayMillis = 1000;
+        String cachedResponse = getCachedValue(redisCachedKey);
 
-        String redisCachedResponse = retryRedis(() -> redisTemplate.opsForValue().get(redisCachedKey), maxRetries, retryDelayMillis);
-
-        if (redisCachedResponse != null) {
-            log.info("Cache Hit found record {} with redis cache Key {}", redisCachedResponse, redisCachedKey);
-            IdempotentRecord record = deserialize(redisCachedResponse);
-
-            log.info("Deserialized IdempotentRecord {} with redis cache Key {}", record, redisCachedKey);
+        if (cachedResponse != null) {
+            log.info("Cache Hit found record {} with key {}", cachedResponse, redisCachedKey);
+            IdempotentRecord record = deserialize(cachedResponse);
 
             if (!record.getRequestHash().equals(requestHash)) {
                 throw new IllegalStateException("Same Key with different Payload been requested");
@@ -60,20 +60,15 @@ public class IdempotencyExecutorService {
             throw new IllegalStateException("Request already In Progress");
         }
 
-        log.info("Cache Miss record not found with redis cache Key {}", redisCachedKey);
+        log.info("Cache Miss record not found with key {}", redisCachedKey);
 
         IdempotentRecord idempotentRecord = new IdempotentRecord();
         idempotentRecord.setRequestHash(requestHash);
-        idempotentRecord.setResponse(redisCachedResponse);
         idempotentRecord.setStatus(IdempotencyStatus.IN_PROGRESS);
         idempotentRecord.setCreatedAt(LocalDateTime.now());
 
         try {
-            // mark IN_PROGRESS (atomic) with retry
-            retryRedis(() -> {
-                redisTemplate.opsForValue().set(redisCachedKey, serialize(idempotentRecord), Duration.ofMinutes(10));
-                return null;
-            }, maxRetries, retryDelayMillis);
+            putCachedValue(redisCachedKey, serialize(idempotentRecord), Duration.ofMinutes(10));
 
             T result = businessLogic.get();
 
@@ -81,26 +76,52 @@ public class IdempotencyExecutorService {
             idempotentRecord.setResponse(serialize(result));
             idempotentRecord.setCreatedAt(LocalDateTime.now());
 
-            // save response with retry
-            retryRedis(() -> {
-                redisTemplate.opsForValue().set(redisCachedKey, serialize(idempotentRecord), Duration.ofHours(24));
-                return null;
-            }, maxRetries, retryDelayMillis);
-
-            log.info("Saved idempotentRecord :{}, serialize(idempotentRecord) :{}", idempotentRecord, serialize(idempotentRecord));
+            putCachedValue(redisCachedKey, serialize(idempotentRecord), Duration.ofHours(24));
 
             return result;
 
         } catch (Exception e) {
-            retryRedis(() -> {
-                redisTemplate.delete(redisCachedKey);
-                return null;
-            }, maxRetries, retryDelayMillis);
-
+            evictCachedValue(redisCachedKey);
             throw e;
         }
     }
 
+    private String getCachedValue(String key) {
+        if (redisTemplate != null && !redisDegraded) {
+            try {
+                return redisTemplate.opsForValue().get(key);
+            } catch (Exception e) {
+                log.warn("Redis read failed, degrading to in-memory idempotency cache: {}", e.getMessage());
+                redisDegraded = true;
+            }
+        }
+        return localMemoryCache.get(key);
+    }
+
+    private void putCachedValue(String key, String value, Duration ttl) {
+        if (redisTemplate != null && !redisDegraded) {
+            try {
+                redisTemplate.opsForValue().set(key, value, ttl);
+                return;
+            } catch (Exception e) {
+                log.warn("Redis write failed, falling back to local memory: {}", e.getMessage());
+                redisDegraded = true;
+            }
+        }
+        localMemoryCache.put(key, value);
+    }
+
+    private void evictCachedValue(String key) {
+        if (redisTemplate != null && !redisDegraded) {
+            try {
+                redisTemplate.delete(key);
+                return;
+            } catch (Exception e) {
+                redisDegraded = true;
+            }
+        }
+        localMemoryCache.remove(key);
+    }
 
     private String serialize(Object obj) {
         try {
@@ -118,33 +139,11 @@ public class IdempotencyExecutorService {
         }
     }
 
-    private <T> T deserialize(String value, TypeReference<T>  type) {
+    private <T> T deserialize(String value, TypeReference<T> type) {
         try {
             return objectMapper.readValue(value, type);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
-    private <T> T retryRedis(Supplier<T> operation, int maxRetries, long delayMillis) {
-        int attempt = 0;
-        while (true) {
-            try {
-                return operation.get();
-            } catch (Exception e) {
-                attempt++;
-                if (attempt > maxRetries) {
-                    log.error("Redis operation failed after {} attempts", maxRetries, e);
-                    throw e;
-                }
-                log.warn("Redis operation failed, retrying in {} ms (attempt {}/{})", delayMillis, attempt, maxRetries);
-                try {
-                    Thread.sleep(delayMillis);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    throw new RuntimeException("Interrupted during Redis retry", ie);
-                }
-            }
-        }
-    }
-
 }

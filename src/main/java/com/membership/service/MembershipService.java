@@ -200,6 +200,94 @@ public class MembershipService {
         return membershipRepo.findByUser(user).orElse(null);
     }
 
+    public java.util.Map<String, Object> checkMembershipStatus(String email, UUID userId) {
+        User user = null;
+        if (email != null && !email.trim().isEmpty()) {
+            user = userRepository.findByEmail(email.trim());
+        } else if (userId != null) {
+            user = userRepository.findById(userId).orElse(null);
+        }
+
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        if (user == null) {
+            response.put("registered", false);
+            response.put("planTier", "FREE");
+            response.put("memberTier", "SILVER");
+            response.put("isPro", false);
+            response.put("status", "NOT_FOUND");
+            return response;
+        }
+
+        response.put("registered", true);
+        response.put("userId", user.getId().toString());
+        response.put("email", user.getEmail());
+
+        Optional<UserMemberShipInfo> infoOpt = membershipRepo.findByUser(user);
+        if (infoOpt.isEmpty()) {
+            response.put("planTier", "FREE");
+            response.put("memberTier", "SILVER");
+            response.put("isPro", false);
+            response.put("status", "NO_MEMBERSHIP");
+            return response;
+        }
+
+        UserMemberShipInfo info = infoOpt.get();
+        boolean isPro = (info.getPlanTier() == PlanTier.PREMIUM || info.getPlanTier() == PlanTier.BASIC)
+                && (info.getExpiryDate() == null || !info.getExpiryDate().isBefore(LocalDate.now()));
+
+        response.put("planTier", info.getPlanTier() != null ? info.getPlanTier().name() : "FREE");
+        response.put("memberTier", info.getMemberTier() != null ? info.getMemberTier().name() : "SILVER");
+        response.put("planType", info.getPlanType() != null ? info.getPlanType().name() : "MONTHLY");
+        response.put("memberStatus", info.getMemberStatus() != null ? info.getMemberStatus().name() : "ACTIVE");
+        response.put("expiryDate", info.getExpiryDate() != null ? info.getExpiryDate().toString() : null);
+        response.put("isPro", isPro);
+        return response;
+    }
+
+    @Transactional
+    public UserMemberShipInfo subscribeByEmail(String email, String firstName, String lastName, PlanTier targetPlanTier, PlanType targetPlanType) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        String cleanEmail = email.trim();
+        User user = userRepository.findByEmail(cleanEmail);
+        if (user == null) {
+            user = new User();
+            user.setEmail(cleanEmail);
+            user.setFirstName(firstName != null && !firstName.isBlank() ? firstName : "JobHunter");
+            user.setLastName(lastName != null && !lastName.isBlank() ? lastName : "User");
+            user.setContact("9999999999");
+            user.setActive(true);
+            user = userRepository.save(user);
+        }
+
+        PlanTier planTier = targetPlanTier != null ? targetPlanTier : PlanTier.PREMIUM;
+        PlanType planType = targetPlanType != null ? targetPlanType : PlanType.MONTHLY;
+
+        Optional<UserMemberShipInfo> existingOpt = membershipRepo.findByUser(user);
+        UserMemberShipInfo info;
+        if (existingOpt.isPresent()) {
+            info = existingOpt.get();
+            info.setPlanTier(planTier);
+            info.setPlanType(planType);
+            info.setMemberTier(planTier == PlanTier.PREMIUM ? MemberTier.PLATINUM : MemberTier.GOLD);
+            info.setMemberStatus(MemberStatus.UPGRADED);
+            info.setExpiryDate(LocalDate.now().plusDays(convertPlanTypeToDays(planType)));
+            info.setLastActive(LocalDateTime.now());
+        } else {
+            info = new UserMemberShipInfo();
+            info.setUser(user);
+            info.setPlanTier(planTier);
+            info.setPlanType(planType);
+            info.setMemberTier(planTier == PlanTier.PREMIUM ? MemberTier.PLATINUM : MemberTier.GOLD);
+            info.setMemberStatus(MemberStatus.NEW_SUBSCRIBER);
+            info.setExpiryDate(LocalDate.now().plusDays(convertPlanTypeToDays(planType)));
+            info.setLastActive(LocalDateTime.now());
+        }
+
+        return membershipRepo.save(info);
+    }
+
     private MemberTier upgradeTier(MemberTier current) {
     return switch (current) {
         case SILVER -> MemberTier.GOLD;

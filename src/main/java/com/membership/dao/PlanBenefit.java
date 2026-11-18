@@ -22,7 +22,7 @@ public class PlanBenefit {
 
     private float discountPercent;
 
-    PlanBenefit() {}
+    public PlanBenefit() {}
 
     // extra benefits like coupons & early access can be added
 
